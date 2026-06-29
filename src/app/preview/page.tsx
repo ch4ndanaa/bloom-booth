@@ -1,56 +1,63 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function PreviewPage() {
-  const [photo, setPhoto] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const router = useRouter();
 
   useEffect(() => {
-    const savedPhoto = localStorage.getItem("capturedPhoto");
+    const saved = localStorage.getItem("photos");
 
-    if (savedPhoto) {
-      setPhoto(savedPhoto);
+    if (saved) {
+      setPhotos(JSON.parse(saved));
     }
   }, []);
-const downloadPhoto = () => {
-  if (!photo) return;
 
-  const link = document.createElement("a");
-  link.href = photo;
-  link.download = "bloom-booth-photo.png";
-  link.click();
-};
   return (
-    <main className="min-h-screen bg-pink-50 flex flex-col items-center justify-center">
-      <h1 className="text-5xl font-bold text-pink-600 mb-8">
-        🌸 Preview
-      </h1>
+    <main className="min-h-screen bg-pink-50 flex justify-center items-center p-8">
 
-      {photo && (
-  <div className="flex flex-col items-center">
-    <img
-      src={photo}
-      alt="Captured"
-      className="w-[400px] rounded-2xl border-4 border-pink-400"
-    />
+      <div className="bg-white rounded-3xl shadow-2xl p-8 w-full max-w-5xl">
 
-    <div className="mt-6 flex gap-4">
-  <button
-    onClick={() => (window.location.href = "/camera")}
-    className="rounded-full bg-pink-500 px-6 py-3 text-white hover:bg-pink-600"
-  >
-    🔄 Retake
-  </button>
+        <h1 className="text-4xl font-bold text-pink-600 text-center">
+          Preview
+        </h1>
 
-  <button
-    onClick={downloadPhoto}
-    className="rounded-full bg-pink-700 px-6 py-3 text-white hover:bg-pink-800"
-  >
-    ⬇️ Download
-  </button>
-</div>
-  </div>
-)}
+        <div className="mt-8 flex flex-wrap justify-center gap-6">
+          {photos.map((photo, index) => (
+            <Image
+              key={index}
+              src={photo}
+              alt={`Photo ${index + 1}`}
+              width={250}
+              height={180}
+              className="rounded-xl shadow-lg"
+            />
+          ))}
+        </div>
+
+        <div className="mt-10 flex justify-center gap-5">
+
+          <button
+            onClick={() => router.push("/")}
+            className="rounded-full bg-gray-300 px-6 py-3"
+          >
+            🔄 Retake
+          </button>
+
+          <button
+            onClick={() => router.push("/layouts")}
+            className="rounded-full bg-pink-500 px-6 py-3 text-white"
+          >
+            Continue →
+          </button>
+
+        </div>
+
+      </div>
+
     </main>
   );
 }
